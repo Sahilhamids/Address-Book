@@ -15,7 +15,7 @@ extern int contactsCount;
 void addContact(void);
 void displayContacts(void);
 void displayContact(int index);
-void searchContact(void);
+int searchContact(void);
 void deleteContact(void);
 void updateContact(void);
 void sortContacts(void);

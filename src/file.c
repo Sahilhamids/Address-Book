@@ -38,4 +38,4 @@ void saveContacts(void)
     }
     fwrite(contacts,sizeof(Contact),contactsCount,fp);
     fclose(fp);
-}
+};///;;/////////////
