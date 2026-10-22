@@ -12,6 +12,7 @@ int lowerToUpper(int ch);
 int validatePhone(char[]);
 int validateName(char[]);
 int validateEmail(char[]);
+int is_unique(char[]); 
 // array of Contact user defined data type
 Contact contacts[MAX_CONTACTS];
 int index_arr[MAX_CONTACTS];
@@ -164,9 +165,6 @@ void deleteContact(void)
                 {
                     // display contact
                     index = index_arr[0];
-                    printf("-------+---------------------------+------------+---------------------------+---------------------------------\n");
-                    printf("| %-4s | %-25s | %-10s | %-25s | %-30s |\n", "No.","Name", "Phone", " Email", "Address");
-                    displayContact(index);
                     printf("Are you sure you want to delete this contact? (y/n) -->  ");
                     scanf(" %c",&option);
                     while ((c = getchar()) != '\n' && c != EOF);
@@ -182,25 +180,34 @@ void deleteContact(void)
                             }
                             contactsCount--;
                             printf("\n--> Contact deleted successfully.\n");
+                            return;
                             break;
                         case 'n':
-                        case 'N': break;
+                        case 'N': 
+                            return;
+                            break;
                     }
+                    
                 }
                 else
                 {
-                    //display all searched contacts
-                    printf("-------+---------------------------+------------+---------------------------+---------------------------------\n");
-                    printf("| %-4s | %-25s | %-10s | %-25s | %-30s |\n", "No.","Name", "Phone", " Email", "Address");
-                    for(int i=0; i < size_index_arr; i++)
+                    /*for(int i=0; i < size_index_arr; i++)
                     {
                         index = index_arr[i];
                         displayContact(index);
-                    }
+                    }*/
                     //Choose which contact to delete with respect to seriar number
                     int sr_no;
                     printf("Enter the Sr.No of the contact you want to delete -->");
                     scanf("%d",&sr_no);
+                    while ((c = getchar()) != '\n' && c != EOF);
+                    
+                    if (sr_no < 1 || sr_no > size_index_arr)
+                    {
+                        printf("Error: Invalid Sr.No\n");
+                        break;
+                    }
+                    index = index_arr[sr_no - 1]; // use the chosen contact's actual index
                     printf("Are you sure you want to delete this contact? (y/n) -->  ");
                     scanf(" %c",&option);
                     while ((c = getchar()) != '\n' && c != EOF);
@@ -217,7 +224,9 @@ void deleteContact(void)
                             printf("\nContact deleted successfully.\n");
                             break;
                         case 'n':
-                        case 'N': break;
+                        case 'N': 
+                            printf("Delete operation cancled!\n");
+                            break;
                     }
                 }
             }
@@ -225,6 +234,7 @@ void deleteContact(void)
             {
                 printf("xxxxxxxxxxxx  Delete operation failed  xxxxxxxxxxxxxxx\n");
             }
+            else if (ret == 0) //
             {
                 printf("...............  Contact not found  ................\n");
             }
@@ -258,7 +268,6 @@ void deleteContact(void)
 
 void displayContact(int i)
 {   
-    printf("-------+---------------------------+------------+---------------------------+---------------------------------\n");
     printf("| %-4d | %-25s | %-10s | %-25s | %-30s |\n",serial_i,contacts[i].name,contacts[i].phone,contacts[i].email,contacts[i].address);
     printf("-------+---------------------------+------------+---------------------------+---------------------------------\n");
 }
@@ -289,6 +298,7 @@ int searchContact(void)//returns 1 if found 0 if not fount -1 if user input erro
     int choice;
     int found=0;
     int n;
+    size_index_arr = 0;
     printf("1. Search by Name\n"
            "2. Search by Phone number\n"
            "3. Search by Email ID\n"
@@ -315,10 +325,16 @@ int searchContact(void)//returns 1 if found 0 if not fount -1 if user input erro
                     }
                     printf("Try again\n");
                 }
-                break; //break attempt loop
+                else
+                {
+                    break; 
+                }
             }
             //After successful validation then only search in the list
             n = strlen(contact);
+            printf("-------+---------------------------+------------+---------------------------+---------------------------------\n");
+            printf("| %-4s | %-25s | %-10s | %-25s | %-30s |\n", "No.","Name", "Phone", "Email", "Address");
+            printf("-------+---------------------------+------------+---------------------------+---------------------------------\n");
             for(int i=0; i < contactsCount; i++)
             {
                 if ( (strncasecmp(contacts[i].name , contact,n) == 0) )
@@ -349,14 +365,20 @@ int searchContact(void)//returns 1 if found 0 if not fount -1 if user input erro
                     }
                     printf("Try again\n");
                 }
-                break; //break input attempt loop
+                else
+                {
+                    break; 
+                }
             }
             //After successful validation then only search in the list
             n = strlen(contact);
             for(int i=0; i < contactsCount; i++)
             {
                 if ( (strncasecmp(contacts[i].phone, contact, n) == 0) )
-                { 
+                {
+                    printf("-------+---------------------------+------------+---------------------------+---------------------------------\n");
+                    printf("| %-4s | %-25s | %-10s | %-25s | %-30s |\n", "No.","Name", "Phone", "Email", "Address"); 
+                    printf("-------+---------------------------+------------+---------------------------+---------------------------------\n");
                     displayContact(i);
                     serial_i++; // Global variable for printing serial number from display function
                     found = 1;
@@ -383,7 +405,9 @@ int searchContact(void)//returns 1 if found 0 if not fount -1 if user input erro
                     }
                     printf("Try again\n");
                 }
-                break; //break attempt loop
+                else{
+                    break; //break attempt loop
+                }
             }
             //After successful validation then only search in the list
             n = strlen(contact);
@@ -391,6 +415,9 @@ int searchContact(void)//returns 1 if found 0 if not fount -1 if user input erro
             {
                 if ( (strncasecmp(contacts[i].email , contact,n) == 0) )
                 { 
+                    printf("-------+---------------------------+------------+---------------------------+---------------------------------\n");
+                    printf("| %-4s | %-25s | %-10s | %-25s | %-30s |\n", "No.","Name", "Phone", "Email", "Address");
+                    printf("-------+---------------------------+------------+---------------------------+---------------------------------\n");
                     displayContact(i);
                     serial_i++; // Global variable for printing serial number from display function
                     found = 1;
@@ -399,6 +426,12 @@ int searchContact(void)//returns 1 if found 0 if not fount -1 if user input erro
                 }
             }
             serial_i = 1; //reset for next use
+            break;
+        case 4:
+            return 0;
+        default:
+            printf("\nError: Invalid choice\n");
+            return 0;
             break;
     }
 
@@ -412,54 +445,417 @@ int searchContact(void)//returns 1 if found 0 if not fount -1 if user input erro
 
 void updateContact(void)
 {   
-    printf("============== UPDATE CONTACT ==============\n");
-    char contact[30];
-    printf("Enter name/phone/email of the contact: ");
-    scanf("%[^\n]",contact);
-    while ((c = getchar()) != '\n' && c != EOF);
-    //linear search
-    int found=0;
+    int choice;
+    char buffer[50];
     int index;
-    for (int i=0; i< contactsCount; i++)
-    {
-        if ( 
-            (strcasecmp(contacts[i].name , contact) == 0) 
-            || 
-            (strcmp(contacts[i].phone , contact) == 0) 
-            ||                
-            (strcasecmp(contacts[i].email , contact) == 0))
-        {
-            index = i;
-            found = 1;
-            break;
-        }
-    }
-    if (found)
-    {  
-        // display contact  
-        printf("Contact to update->\n");    
-        displayContact(index);
-        
-        
-            printf("\nEnter new Name    : ");
-            scanf("%[^\n]",contacts[index].name);
-            while ((c = getchar()) != '\n' && c != EOF);
-            printf("Enter new Phone   : ");
-            scanf("%[^\n]",contacts[index].phone);
-            while ((c = getchar()) != '\n' && c != EOF);
-            printf("Enter new Email   : ");
-            scanf("%[^\n]",contacts[index].email);
-            while ((c = getchar()) != '\n' && c != EOF);
-            printf("Enter new Address : ");
-            scanf("%[^\n]",contacts[index].address);
-            while ((c = getchar()) != '\n' && c != EOF);
-            printf("\n--> Updated successfully");
+    printf("============================================== UPDATE CONTACT ==============================================\n");
+    printf(
+        "\t1. Update Name\n"
+        "\t2. Update Phone Number\n"
+        "\t3. Update Email\n"
+        "\t4. Cancle\n");
 
-    }
-    else 
+    printf("Enter choice number -> ");
+    scanf("%d",&choice);
+    while ((c = getchar()) != '\n' && c != EOF);
+    char option; // Confirmation yes or no y/n
+    int ret;
+    switch (choice)
     {
-        printf("--> Contact not found");
-    }
+        case 1: ;
+            //check if contact exists or not
+            ret = searchContact();
+            if ( ret == 1)
+            {   
+                if(size_index_arr==1)
+                {
+                    // display contact
+                    index = index_arr[0];
+                    printf("Are you sure you want to update this contact? (y/n) -->  ");
+                    scanf(" %c",&option);
+                    while ((c = getchar()) != '\n' && c != EOF);
+
+                    switch(option)
+                    {
+                        case 'y':
+                        case 'Y':
+                            {//update
+                            int attempt =3;
+                            while(attempt > 0)
+                            {
+                                printf("Enter New Name: ");
+                                scanf("%[^\n]",buffer);
+                                while ((c = getchar()) != '\n' && c != EOF); //clear input buffer
+                                ret = validateName(buffer);
+                                if (ret == 1)
+                                {
+                                    //update 
+                                    strcpy(contacts[index].name, buffer);
+                                    contactsCount++;
+                                    printf("\n--> Contact Name updated successfully.\n");
+                                    printf("-------+---------------------------+------------+---------------------------+---------------------------------\n");
+                                    printf("| %-4s | %-25s | %-10s | %-25s | %-30s |\n", "No.","Name", "Phone", "Email", "Address");
+                                    printf("-------+---------------------------+------------+---------------------------+---------------------------------\n");
+                                    displayContact(index);
+                                    
+                                    return;
+
+                                }
+                                else if (ret==0)
+                                {
+                                    printf("Try again, attempts left %d\n",attempt--);
+                                }
+                                else break;
+                                if (attempt == 0)
+                                {
+                                    printf("Error: Attempts exausted, update operation cancled!\n");
+                                }
+                            }}
+                            
+                            break;
+                        case 'n':
+                        case 'N': 
+                            printf("Update operation cancled!\n");
+                            return;
+                            break;
+                    }
+                    
+                }
+                else
+                {
+                    /*for(int i=0; i < size_index_arr; i++)
+                    {
+                        index = index_arr[i];
+                        displayContact(index);
+                    }*/
+                    //Choose which contact to delete with respect to seriar number
+                    int sr_no;
+                    printf("Enter the Sr.No of the contact you want to delete -->");
+                    scanf("%d",&sr_no);
+                    while ((c = getchar()) != '\n' && c != EOF);
+                    
+                    if (sr_no < 1 || sr_no > size_index_arr)
+                    {
+                        printf("Error: Invalid Sr.No\n");
+                        break;
+                    }
+                    index = index_arr[sr_no - 1]; // use the chosen contact's actual index
+                    printf("Are you sure you want to update this contact? (y/n) -->  ");
+                    scanf(" %c",&option);
+                    while ((c = getchar()) != '\n' && c != EOF);
+                    switch(option)
+                    {
+                        case 'y':
+                        case 'Y':
+                            {//update
+                            int attempt =3;
+                            while(attempt > 0)
+                            {
+                                printf("Enter New Name: ");
+                                scanf("%[^\n]",buffer);
+                                while ((c = getchar()) != '\n' && c != EOF); //clear input buffer
+                                ret = validateName(buffer);
+                                if (ret == 1)
+                                {
+                                    //update 
+                                    strcpy(contacts[index].name, buffer);
+                                    contactsCount++;
+                                    printf("\n--> Contact Name updated successfully.\n");
+                                    printf("-------+---------------------------+------------+---------------------------+---------------------------------\n");
+                                    printf("| %-4s | %-25s | %-10s | %-25s | %-30s |\n", "No.","Name", "Phone", "Email", "Address");
+                                    printf("-------+---------------------------+------------+---------------------------+---------------------------------\n");
+                                    displayContact(index);
+                                    
+                                    return;
+
+                                }
+                                else if (ret==0)
+                                {
+                                    printf("Try again, attempts left %d\n",attempt--);
+                                }
+                                else break;
+                                if (attempt == 0)
+                                {
+                                    printf("Error: Attempts exausted, update operation cancled!\n");
+                                }
+                            }}
+                            break;
+                        case 'n':
+                        case 'N': 
+                            printf("Update operation cancled!\n");
+                            return;
+                            break;
+                    }
+                }
+            }
+            else if (ret == -1)
+            {
+                printf("xxxxxxxxxxxx  Update operation failed  xxxxxxxxxxxxxxx\n");
+            }
+            else if (ret == 0) //
+            {
+                printf("...............  Contact not found  ................\n");
+            }
+            break;
+        case 2: ;
+            //check if contact exists or not
+            ret = searchContact();
+            if ( ret == 1)
+            {   
+                if(size_index_arr==1)
+                {
+                    // display contact
+                    index = index_arr[0];
+                    printf("Are you sure you want to update this contact? (y/n) -->  ");
+                    scanf(" %c",&option);
+                    while ((c = getchar()) != '\n' && c != EOF);
+
+                    switch(option)
+                    {
+                        case 'y':
+                        case 'Y':
+                            {//update
+                            int attempt =3;
+                            while(attempt > 0)
+                            {
+                                printf("Enter New Phone number: ");
+                                scanf("%[^\n]",buffer);
+                                while ((c = getchar()) != '\n' && c != EOF); //clear input buffer
+                                ret = validatePhone(buffer);
+                                if (ret == 1)
+                                {
+                                    //update 
+                                    strcpy(contacts[index].phone, buffer);
+                                    contactsCount++;
+                                    printf("\n--> Contact Phone number updated successfully.\n");
+                                    printf("-------+---------------------------+------------+---------------------------+---------------------------------\n");
+                                    printf("| %-4s | %-25s | %-10s | %-25s | %-30s |\n", "No.","Name", "Phone", "Email", "Address");
+                                    printf("-------+---------------------------+------------+---------------------------+---------------------------------\n");
+                                    displayContact(index);
+                                    
+                                    return;
+                                }
+                                else if (ret==0)
+                                {
+                                    printf("Try again, attempts left %d\n",attempt--);
+                                }
+                                else break;
+                                if (attempt == 0)
+                                {
+                                    printf("Error: Attempts exausted, update operation cancled!\n");
+                                }
+                            }}
+                            break;
+                        case 'n':
+                        case 'N': 
+                            printf("Update operation cancled!\n");
+                            return;
+                            break;
+                    }
+                    
+                }
+                else
+                {
+                    //Choose which contact to delete with respect to seriar number
+                    int sr_no;
+                    printf("Enter the Sr.No of the contact you want to delete -->");
+                    scanf("%d",&sr_no);
+                    while ((c = getchar()) != '\n' && c != EOF);
+                    
+                    if (sr_no < 1 || sr_no > size_index_arr)
+                    {
+                        printf("Error: Invalid Sr.No\n");
+                        break;
+                    }
+                    index = index_arr[sr_no - 1]; // use the chosen contact's actual index
+                    printf("Are you sure you want to update this contact? (y/n) -->  ");
+                    scanf(" %c",&option);
+                    while ((c = getchar()) != '\n' && c != EOF);
+                    switch(option)
+                    {
+                        case 'y':
+                        case 'Y':
+                            {//update
+                            int attempt =3;
+                            while(attempt > 0)
+                            {
+                                printf("Enter New Phone number: ");
+                                scanf("%[^\n]",buffer);
+                                while ((c = getchar()) != '\n' && c != EOF); //clear input buffer
+                                ret = validatePhone(buffer);
+                                if (ret == 1)
+                                {
+                                    //update 
+                                    strcpy(contacts[index].phone, buffer);
+                                    contactsCount++;
+                                    printf("\n--> Contact Phone number updated successfully.\n");
+                                    printf("-------+---------------------------+------------+---------------------------+---------------------------------\n");
+                                    printf("| %-4s | %-25s | %-10s | %-25s | %-30s |\n", "No.","Name", "Phone", "Email", "Address");
+                                    printf("-------+---------------------------+------------+---------------------------+---------------------------------\n");
+                                    displayContact(index);
+                                    
+                                    return;
+
+                                }
+                                else if (ret==0)
+                                {
+                                    printf("Try again, attempts left %d\n",attempt--);
+                                }
+                                else break;
+                                if (attempt == 0)
+                                {
+                                    printf("Error: Attempts exausted, update operation cancled!\n");
+                                }
+                            }}
+                            break;
+                        case 'n':
+                        case 'N': 
+                            printf("Update operation cancled!\n");
+                            return;
+                            break;
+                    }
+                }
+            }
+            else if (ret == -1)
+            {
+                printf("xxxxxxxxxxxx  Update operation failed  xxxxxxxxxxxxxxx\n");
+            }
+            else if (ret == 0) //
+            {
+                printf("...............  Contact not found  ................\n");
+            }
+            break;
+        case 3: ;
+            //check if contact exists or not
+            ret = searchContact();
+            if ( ret == 1)
+            {   
+                if(size_index_arr==1)
+                {
+                    // display contact
+                    index = index_arr[0];
+                    printf("Are you sure you want to update this contact? (y/n) -->  ");
+                    scanf(" %c",&option);
+                    while ((c = getchar()) != '\n' && c != EOF);
+
+                    switch(option)
+                    {
+                        case 'y':
+                        case 'Y':
+                            {//update
+                            int attempt =3;
+                            while(attempt > 0)
+                            {
+                                printf("Enter New Email id number: ");
+                                scanf("%[^\n]",buffer);
+                                while ((c = getchar()) != '\n' && c != EOF); //clear input buffer
+                                ret = validateEmail(buffer);
+                                if (ret == 1)
+                                {
+                                    //update 
+                                    strcpy(contacts[index].email, buffer);
+                                    contactsCount++;
+                                    printf("\n--> Contact Email updated successfully.\n");
+                                    printf("-------+---------------------------+------------+---------------------------+---------------------------------\n");
+                                    printf("| %-4s | %-25s | %-10s | %-25s | %-30s |\n", "No.","Name", "Phone", "Email", "Address");
+                                    printf("-------+---------------------------+------------+---------------------------+---------------------------------\n");
+                                    displayContact(index);
+                                    
+                                    return;
+                                }
+                                else if (ret==0)
+                                {
+                                    printf("Try again, attempts left %d\n",attempt--);
+                                }
+                                else break;
+                                if (attempt == 0)
+                                {
+                                    printf("Error: Attempts exausted, update operation cancled!\n");
+                                }
+                            }}
+                            break;
+                        case 'n':
+                        case 'N': 
+                            printf("Update operation cancled!\n");
+                            return;
+                            break;
+                    }
+                    
+                }
+                else
+                {
+                    //Choose which contact to delete with respect to seriar number
+                    int sr_no;
+                    printf("Enter the Sr.No of the contact you want to delete -->");
+                    scanf("%d",&sr_no);
+                    while ((c = getchar()) != '\n' && c != EOF);
+                    
+                    if (sr_no < 1 || sr_no > size_index_arr)
+                    {
+                        printf("Error: Invalid Sr.No\n");
+                        break;
+                    }
+                    index = index_arr[sr_no - 1]; // use the chosen contact's actual index
+                    printf("Are you sure you want to update this contact? (y/n) -->  ");
+                    scanf(" %c",&option);
+                    while ((c = getchar()) != '\n' && c != EOF);
+                    switch(option)
+                    {
+                        case 'y':
+                        case 'Y':
+                            {//update
+                            int attempt =3;
+                            while(attempt > 0)
+                            {
+                                printf("Enter New Email id number: ");
+                                scanf("%[^\n]",buffer);
+                                while ((c = getchar()) != '\n' && c != EOF); //clear input buffer
+                                ret = validateEmail(buffer);
+                                if (ret == 1)
+                                {
+                                    //update 
+                                    strcpy(contacts[index].email, buffer);
+                                    contactsCount++;
+                                    printf("\n--> Contact Email updated successfully.\n");
+                                    printf("-------+---------------------------+------------+---------------------------+---------------------------------\n");
+                                    printf("| %-4s | %-25s | %-10s | %-25s | %-30s |\n", "No.","Name", "Phone", "Email", "Address");
+                                    printf("-------+---------------------------+------------+---------------------------+---------------------------------\n");
+                                    displayContact(index);
+                                    
+                                    return;
+
+                                }
+                                else if (ret==0)
+                                {
+                                    printf("Try again, attempts left %d\n",attempt--);
+                                }
+                                else break;
+                                if (attempt == 0)
+                                {
+                                    printf("Error: Attempts exausted, update operation cancled!\n");
+                                }
+                            }}
+                            break;
+                        case 'n':
+                        case 'N': 
+                            printf("Update operation cancled!\n");
+                            return;
+                            break;
+                    }
+                }
+            }
+            else if (ret == -1)
+            {
+                printf("xxxxxxxxxxxx  Update operation failed  xxxxxxxxxxxxxxx\n");
+            }
+            else if (ret == 0) //
+            {
+                printf("...............  Contact not found  ................\n");
+            }
+            break;
+        case 4: printf("--> Update Operatation Cancelled\n");
+        break;
+    }            
 }
 
 void sortContacts(void)
@@ -513,36 +909,57 @@ void sortContacts(void)
 
 int validatePhone(char *str)
 {
-    if(str[0] < '6') return 0; //Should start with 6 to 9
+    if(str[0] < '6') 
+    {
+        printf("Error: Invalid phone number, phone number should start with 6-9.\n");
+        return 0; //Should start with 6 to 9
+    }
     int i=0;
     while(str[i] != '\0')
     {
         char ch = str[i];
-        if (ch <'0' || ch >'9') return 0;//Invalid input
+        if (ch <'0' || ch >'9') 
+        {
+            printf("Error: Name can not contain alphabets.\n");
+            return 0;//Invalid input
+        }
         i++;
     }
-    if (i != 10) return 0; //Less than 10 digits
+    if (i != 10) 
+    {
+        printf("Error: Invalid phone number. Phone number should be 10 digit.\n");
+        return 0; //Less than 10 digits
+    }
     return 1; //Valid Phone Number
 }
 int validateName(char *str)
 {
-    if(!((str[0] >= 'a' && str[0] <='z' )||(s tr[0] >= 'A' && str[0] <= 'Z') )) return 0; //Should start with alphabets a-z or A-Z
+    if(!((str[0] >= 'a' && str[0] <='z' )||(str[0] >= 'A' && str[0] <= 'Z') )) 
+    {
+        printf("Error: Name should not start with a digit\n");
+        return 0; //Should start with alphabets a-z or A-Z
+    }
     return 1; //Valid Name
 }
 int validateEmail(char *str)
 {
-    if(str[0] >= '0' && str[0] <= '9') return 0; //invalid email
+    if(str[0] >= '0' && str[0] <= '9') 
+    {
+        printf("Error: Email id Should not start with digits.\n");
+        return 0; //invalid email
+    }
     int i = 0;
     int at_the_rate_count=0;
 
     //No special characters should be there before @
     while(str[i] != '\0' && str[i] != '@')
     {
-         if(!((str[0] >= 'a' && str[0] <='z' )||(s tr[0] >= 'A' && str[0] <= 'Z') || (str[0] >= '0' && str[0] <= '9')))
+        if(!((str[i] >= 'a' && str[i] <='z' )||(str[i] >= 'A' && str[i] <= 'Z') || (str[i] >= '0' && str[i] <= '9') || str[i] == '_' || str[i] == '.'))
         {
-            printf("Error: Should contain letters and digits\n");
+            printf("Error: Should contain letters, digits, '_' or '.'\n");
             return 0;
         }
+        i++; 
     }
     //Atleast 5 chars should be there before @
     if (i<5)
@@ -553,12 +970,12 @@ int validateEmail(char *str)
     //if @ is not there at i means \0 is at i 
     if (str[i]!='@')
     {
-        printf("Error: Enter valid email ID\n");
+        printf("Error: Email should contain one '@'\n");
         return 0;
     }
     //
     int cnt=0;
-    while(str[i]!='\n')
+    while(str[i]!='\0')
     {
         if(str[i]=='@') 
         {
@@ -573,6 +990,7 @@ int validateEmail(char *str)
             //There should be at least 4 chars in between '@' and '.'
             if(cnt<4){
                 printf("Error: There should be at least 4 chars in between '@' and '.'\n");
+                return 0; 
             }
             if(strcmp((str+i),".com")!=0)
             {
@@ -585,6 +1003,9 @@ int validateEmail(char *str)
 
         i++;
     }
+    
+    printf("Error: Invalid email ID (e.g. user@gmail.com)\n");
+    return 0;
 }
 int isUpper(int ch)
 {
