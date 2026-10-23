@@ -29,7 +29,7 @@ void addContact(void)
     int run = 1;// For running loop for adding multiple contacts
     char choice; 
     char buffer[100];
-
+    int unique;
     
     while (run)
     { 
@@ -40,6 +40,7 @@ void addContact(void)
             scanf("%[^\n]",buffer);
             while ((c = getchar()) != '\n' && c != EOF);
             //validate name 
+            unique = is_unique(buffer);
             if (validateName(buffer) == 0)
             {
                 if(i==2)
@@ -49,12 +50,12 @@ void addContact(void)
                 }
                 printf("Try again\n");
             }
-            else
+            else if(unique==1)
             {
                 //After successful validation add to the list
                 strcpy(contacts[contactsCount].name,buffer);
                 break;
-            }
+            }else return;
         }
         //Get phone
         for(int i=0; i<3; i++)
@@ -62,7 +63,8 @@ void addContact(void)
             printf("Enter Phone Number: ");
             scanf("%[^\n]",buffer);
             while ((c = getchar()) != '\n' && c != EOF);
-            //validate name 
+            //validate phone
+            unique = is_unique(buffer);
             if (validatePhone(buffer) == 0)
             {
                 if(i==2)
@@ -72,12 +74,12 @@ void addContact(void)
                 }
                 printf("Try again, %d attempts left \n",2-i);
             }
-            else
+            else if (unique == 1)
             {
                 //After successful validation add to the list
                 strcpy(contacts[contactsCount].phone,buffer);
                 break;
-            }
+            }else return;
         }
         
         //Get email
@@ -87,6 +89,7 @@ void addContact(void)
             scanf("%[^\n]",buffer);
             while ((c = getchar()) != '\n' && c != EOF);
             //validate name 
+            unique = is_unique(buffer);
             if (validateEmail(buffer) == 0)
             {
                 if(i==2)
@@ -96,12 +99,12 @@ void addContact(void)
                 }
                 printf("Try again, %d attempts left \n",2-i);
             }
-            else
+            else if (unique == 1)
             {
                 //After successful validation add to the list
                 strcpy(contacts[contactsCount].email,buffer);
                 break;
-            }
+            }else return;
         }
         //Get address
         printf("Enter Address: ");
@@ -274,12 +277,19 @@ void displayContact(int i)
 
 void displayContacts(void)
 {   
-    sortContacts();
+
     if (contactsCount == 0)
     {
         printf("--> No contacts found, Address book is empty\n");
         return;
     }
+    int choice;
+    printf("\t1. Display Sorted list\n"
+           "\t2. Display Unsorted list\n");
+    printf("Enter choice -->");
+    scanf("%d",&choice);
+     while ((c = getchar()) != '\n' && c != EOF); //clear input buffer
+    if (choice == 1) sortContacts();
     printf("\n=============================================== CONTACTS LIST ===============================================\n\n");
     printf("-------+---------------------------+------------+---------------------------+---------------------------------\n");
     printf("| %-4s | %-25s | %-10s | %-25s | %-30s |\n", "No.","Name", "Phone", "Email", "Address");
@@ -460,6 +470,7 @@ void updateContact(void)
     while ((c = getchar()) != '\n' && c != EOF);
     char option; // Confirmation yes or no y/n
     int ret;
+    int unique;
     switch (choice)
     {
         case 1: ;
@@ -487,7 +498,8 @@ void updateContact(void)
                                 scanf("%[^\n]",buffer);
                                 while ((c = getchar()) != '\n' && c != EOF); //clear input buffer
                                 ret = validateName(buffer);
-                                if (ret == 1)
+                        
+                                if (ret == 1  )
                                 {
                                     //update 
                                     strcpy(contacts[index].name, buffer);
@@ -501,7 +513,7 @@ void updateContact(void)
                                     return;
 
                                 }
-                                else if (ret==0)
+                                else if (ret == 0)
                                 {
                                     printf("Try again, attempts left %d\n",attempt--);
                                 }
@@ -555,6 +567,7 @@ void updateContact(void)
                                 scanf("%[^\n]",buffer);
                                 while ((c = getchar()) != '\n' && c != EOF); //clear input buffer
                                 ret = validateName(buffer);
+                                
                                 if (ret == 1)
                                 {
                                     //update 
@@ -622,7 +635,8 @@ void updateContact(void)
                                 scanf("%[^\n]",buffer);
                                 while ((c = getchar()) != '\n' && c != EOF); //clear input buffer
                                 ret = validatePhone(buffer);
-                                if (ret == 1)
+                                unique = is_unique(buffer);
+                                if (ret == 1 && unique == 1)
                                 {
                                     //update 
                                     strcpy(contacts[index].phone, buffer);
@@ -658,7 +672,7 @@ void updateContact(void)
                 {
                     //Choose which contact to delete with respect to seriar number
                     int sr_no;
-                    printf("Enter the Sr.No of the contact you want to delete -->");
+                    printf("Enter the Sr.No of the contact you want to update-->");
                     scanf("%d",&sr_no);
                     while ((c = getchar()) != '\n' && c != EOF);
                     
@@ -683,7 +697,8 @@ void updateContact(void)
                                 scanf("%[^\n]",buffer);
                                 while ((c = getchar()) != '\n' && c != EOF); //clear input buffer
                                 ret = validatePhone(buffer);
-                                if (ret == 1)
+                                unique = is_unique(buffer);
+                                if (ret == 1 && unique == 1)
                                 {
                                     //update 
                                     strcpy(contacts[index].phone, buffer);
@@ -750,7 +765,8 @@ void updateContact(void)
                                 scanf("%[^\n]",buffer);
                                 while ((c = getchar()) != '\n' && c != EOF); //clear input buffer
                                 ret = validateEmail(buffer);
-                                if (ret == 1)
+                                unique = is_unique(buffer);
+                                if (ret == 1 && unique == 1)
                                 {
                                     //update 
                                     strcpy(contacts[index].email, buffer);
@@ -786,7 +802,7 @@ void updateContact(void)
                 {
                     //Choose which contact to delete with respect to seriar number
                     int sr_no;
-                    printf("Enter the Sr.No of the contact you want to delete -->");
+                    printf("Enter the Sr.No of the contact you want to update-->");
                     scanf("%d",&sr_no);
                     while ((c = getchar()) != '\n' && c != EOF);
                     
@@ -810,8 +826,8 @@ void updateContact(void)
                                 printf("Enter New Email id number: ");
                                 scanf("%[^\n]",buffer);
                                 while ((c = getchar()) != '\n' && c != EOF); //clear input buffer
-                                ret = validateEmail(buffer);
-                                if (ret == 1)
+                                unique = is_unique(buffer);
+                                if (ret == 1 && unique == 1)
                                 {
                                     //update 
                                     strcpy(contacts[index].email, buffer);
@@ -857,7 +873,22 @@ void updateContact(void)
         break;
     }            
 }
-
+int is_unique(char str[])
+{
+    for (int i=0; i<contactsCount; i++)
+    {
+        if (strcasecmp(str, contacts[i].email)==0 ||strcasecmp(str, contacts[i].phone)==0 )
+        {
+            printf("Contact Already Exists\n");
+            printf("-------+---------------------------+------------+---------------------------+---------------------------------\n");
+            printf("| %-4s | %-25s | %-10s | %-25s | %-30s |\n", "No.","Name", "Phone", "Email", "Address");
+            printf("-------+---------------------------+------------+---------------------------+---------------------------------\n");
+            displayContact(i);
+            return 0;
+        }
+    }
+    return 1;
+}
 void sortContacts(void)
 {   
     //loop for running bubble sort
@@ -920,7 +951,7 @@ int validatePhone(char *str)
         char ch = str[i];
         if (ch <'0' || ch >'9') 
         {
-            printf("Error: Name can not contain alphabets.\n");
+            printf("Error: Name can not contain alphabets or special characters!\n");
             return 0;//Invalid input
         }
         i++;
@@ -936,16 +967,28 @@ int validateName(char *str)
 {
     if(!((str[0] >= 'a' && str[0] <='z' )||(str[0] >= 'A' && str[0] <= 'Z') )) 
     {
-        printf("Error: Name should not start with a digit\n");
+        printf("Error: Name should not start with a digit or special characters!\n");
         return 0; //Should start with alphabets a-z or A-Z
+    }
+    //should only contain alphabets and digit
+    int i=0;
+    while (str[i] != '\0'){
+        char ch = str[i];
+
+        if(!((ch >= 'a' && ch <='z') || (ch >= 'A' && ch <= 'Z') || (ch >= '0' && ch <= '9') || ch == ' ')) 
+        {
+            printf("Error: Name should not contain special characters!\n");
+            return 0; //Invalid name
+        }
+        i++;
     }
     return 1; //Valid Name
 }
 int validateEmail(char *str)
 {
-    if(str[0] >= '0' && str[0] <= '9') 
+    if(!( (str[0] >= 'a' && str[0] <= 'z') || (str[0] >= 'A' && str[0] <= 'Z'))) 
     {
-        printf("Error: Email id Should not start with digits.\n");
+        printf("Error: Email id Should not start with digit or special character!\n");
         return 0; //invalid email
     }
     int i = 0;

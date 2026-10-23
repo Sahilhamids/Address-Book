@@ -4,12 +4,12 @@
 int main()
 {   
     int c;
-    loadContacts();
+    initializeContacts();
     int choice = -1;
     do
     {   printf("\n============================================================================================================\n"
-               "=============================================== ADDRESS BOOK ===============================================\n"
-               "============================================================================================================\n");
+                "=============================================== ADDRESS BOOK ===============================================\n"
+                "============================================================================================================\n");
         printf("\n===============================================     MENU     ===============================================\n");
         printf(
             "1. Add contacts\n"
@@ -17,7 +17,7 @@ int main()
             "3. Search contact\n"
             "4. Delete contacts\n"
             "5. Update contact\n"
-            "6. Exit Menu\n\n");
+            "6. Save & Exit\n\n");
 
         printf("Enter choice: ");
         scanf("%d",&choice);
@@ -34,7 +34,6 @@ int main()
         {
             case 1:
             addContact();
-            saveContacts();
             printf("Press ENTER for MENU: ");
             getchar();
             break;
@@ -50,18 +49,17 @@ int main()
             break;
             case 4: 
             deleteContact(); 
-            saveContacts();
             printf("Press ENTER for MENU: ");
             getchar();
             break;
             case 5:
             updateContact(); 
-            saveContacts();
             printf("Press ENTER for MENU: ");
             getchar();
             break;
             case 6:
-            printf("\n............. End: Good by! .............\n\n");
+            saveContacts();
+            printf("\n.............  Have a Good Day! .............\n\n");
             saveContacts();
             break;
         }
