@@ -1,28 +1,59 @@
+/*
+ * ============================================================
+ *  File     : contact.c
+ *  Author   : Sahil Hamid Shaikh
+ *  Batch    : 26022D
+ *  Roll No  : 26022_283
+ * ============================================================
+ *  Description:
+ *      Implements all core Address Book operations:
+ *      add, display, search, delete, update, and sort.
+ *      Also contains input validation helpers for name,
+ *      phone number and email, and a uniqueness checker.
+ * ============================================================
+ */
+
 #include <stdio.h>
 #include <string.h>   // For strcmp
 #include <strings.h>  // For strcasecmp
 #include "../include/contact.h"
 #include "../include/file.h"
 
-//helper functions for sorting
+/* Forward declarations for sorting helper functions */
 int isUpper(int ch);
 int lowerToUpper(int ch);
 
-//function prototype for validation
+/* Forward declarations for input validation functions */
 int validatePhone(char[]);
 int validateName(char[]);
 int validateEmail(char[]);
-int is_unique(char[]); 
-// array of Contact user defined data type
+int is_unique(char[]);
+
+/* Global array that holds all contacts in memory */
 Contact contacts[MAX_CONTACTS];
+
+/* Array that stores array indices of contacts found during a search */
 int index_arr[MAX_CONTACTS];
+
+/* Number of contacts currently stored in index_arr */
 int size_index_arr;
-int contactsCount =0;
+
+/* Total number of contacts currently in the address book */
+int contactsCount = 0;
+
+/* Global serial counter used by displayContact() for numbered output */
 int serial_i = 1;
-char c; // Variable for clearing input buffer
 
-//define functions 
+/* Variable used to consume leftover characters from the input buffer */
+char c;
 
+/* ============================================================
+ *  addContact
+ *  Prompts the user to enter contact details (name, phone,
+ *  email, address) one at a time, validates each field, checks
+ *  for duplicates, and adds the contact to the global array.
+ *  The user can add multiple contacts in one session.
+ * ============================================================ */
 void addContact(void)
 {             
     printf("\n=============================================== ADD CONTACT ==============================================\n\n");
@@ -140,6 +171,12 @@ void addContact(void)
     }
 }
 
+/* ============================================================
+ *  deleteContact
+ *  Allows the user to delete a single contact (searched first)
+ *  or wipe all contacts after password verification.
+ *  Deletion is done by shifting remaining elements left.
+ * ============================================================ */
 void deleteContact(void)
 {
     int choice;
@@ -269,12 +306,23 @@ void deleteContact(void)
     }
 }
 
+/* ============================================================
+ *  displayContact
+ *  Prints a single contact row in a formatted table.
+ *  Parameter i : index of the contact in the contacts[] array.
+ * ============================================================ */
 void displayContact(int i)
 {   
     printf("| %-4d | %-25s | %-10s | %-25s | %-30s |\n",serial_i,contacts[i].name,contacts[i].phone,contacts[i].email,contacts[i].address);
     printf("-------+---------------------------+------------+---------------------------+---------------------------------\n");
 }
 
+/* ============================================================
+ *  displayContacts
+ *  Displays all contacts in a formatted table.
+ *  The user chooses whether to view the list sorted (A-Z by
+ *  name) or in the original insertion order.
+ * ============================================================ */
 void displayContacts(void)
 {   
 
@@ -301,7 +349,18 @@ void displayContacts(void)
     }
 }
 
-int searchContact(void)//returns 1 if found 0 if not fount -1 if user input error limit 
+/* ============================================================
+ *  searchContact
+ *  Searches contacts by name, phone or email using a prefix
+ *  (case-insensitive) match. Fills index_arr[] with the indices
+ *  of all matching contacts and sets size_index_arr.
+ *
+ *  Returns:
+ *    1  - one or more contacts found
+ *    0  - no contact found or user exited
+ *   -1  - validation failed (3 bad attempts)
+ * ============================================================ */
+int searchContact(void) /* returns 1 if found, 0 if not found, -1 if user input error limit */
 {   
     printf("\n===============================================    SEARCH    ===============================================\n\n");
     char contact[40];
@@ -453,6 +512,12 @@ int searchContact(void)//returns 1 if found 0 if not fount -1 if user input erro
     return 1; //found
 }
 
+/* ============================================================
+ *  updateContact
+ *  Lets the user update a contact's name, phone or email.
+ *  First searches for the contact, then validates the new
+ *  value before overwriting the stored field.
+ * ============================================================ */
 void updateContact(void)
 {   
     int choice;
@@ -873,6 +938,15 @@ void updateContact(void)
         break;
     }            
 }
+/* ============================================================
+ *  is_unique
+ *  Checks whether the given string (phone or email) already
+ *  exists in the contacts array.
+ *
+ *  Returns:
+ *    1 - value is unique (no duplicate found)
+ *    0 - duplicate found (prints the conflicting contact)
+ * ============================================================ */
 int is_unique(char str[])
 {
     for (int i=0; i<contactsCount; i++)
@@ -889,6 +963,12 @@ int is_unique(char str[])
     }
     return 1;
 }
+/* ============================================================
+ *  sortContacts
+ *  Sorts the contacts[] array alphabetically (A-Z) by name
+ *  using Bubble Sort. Comparison is case-insensitive via the
+ *  lowerToUpper() helper.
+ * ============================================================ */
 void sortContacts(void)
 {   
     //loop for running bubble sort
@@ -938,6 +1018,15 @@ void sortContacts(void)
     }
 }
 
+/* ============================================================
+ *  validatePhone
+ *  Validates a phone number string:
+ *    - Must start with a digit between 6 and 9
+ *    - Must contain exactly 10 digits
+ *    - Must not contain letters or special characters
+ *
+ *  Returns 1 if valid, 0 if invalid.
+ * ============================================================ */
 int validatePhone(char *str)
 {
     if(str[0] < '6') 
@@ -963,6 +1052,14 @@ int validatePhone(char *str)
     }
     return 1; //Valid Phone Number
 }
+/* ============================================================
+ *  validateName
+ *  Validates a contact name string:
+ *    - Must start with an alphabet (a-z / A-Z)
+ *    - May contain letters, digits and spaces only
+ *
+ *  Returns 1 if valid, 0 if invalid.
+ * ============================================================ */
 int validateName(char *str)
 {
     if(!((str[0] >= 'a' && str[0] <='z' )||(str[0] >= 'A' && str[0] <= 'Z') )) 
@@ -984,6 +1081,17 @@ int validateName(char *str)
     }
     return 1; //Valid Name
 }
+/* ============================================================
+ *  validateEmail
+ *  Validates an email address string:
+ *    - Must start with an alphabet
+ *    - At least 5 characters before '@'
+ *    - Exactly one '@' symbol
+ *    - At least 4 characters between '@' and '.'
+ *    - Must end with '.com'
+ *
+ *  Returns 1 if valid, 0 if invalid.
+ * ============================================================ */
 int validateEmail(char *str)
 {
     if(!( (str[0] >= 'a' && str[0] <= 'z') || (str[0] >= 'A' && str[0] <= 'Z'))) 
@@ -1050,6 +1158,13 @@ int validateEmail(char *str)
     printf("Error: Invalid email ID (e.g. user@gmail.com)\n");
     return 0;
 }
+/* ============================================================
+ *  isUpper
+ *  Checks whether the given ASCII character code represents
+ *  an uppercase letter (A-Z).
+ *
+ *  Returns 1 if uppercase, 0 otherwise.
+ * ============================================================ */
 int isUpper(int ch)
 {
     //asci value of A is 65 and of a is 97 
@@ -1061,6 +1176,12 @@ int isUpper(int ch)
     return 0;
 
 }
+/* ============================================================
+ *  lowerToUpper
+ *  Converts a lowercase letter to its uppercase equivalent
+ *  using ASCII arithmetic (lowercase - 32 = uppercase).
+ *  Non-alphabetic characters are returned unchanged.
+ * ============================================================ */
 int lowerToUpper(int ch)
 {   
     //check if alnum
