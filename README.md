@@ -83,4 +83,4 @@ Bob,9123456789,bob_k@gmail.com,Pune
 
 ## Author
 
-**Sahil Hamid Shaikh** — Batch `26022D` | Roll No `26022_283`
+**Sahil Hamid Shaikh** 
